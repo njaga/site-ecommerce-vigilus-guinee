@@ -23,7 +23,7 @@ use App\Http\Controllers\SearchSuggestionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [StorefrontController::class, 'home'])->name('home');
-Route::view('/a-propos', 'store.about')->name('about');
+Route::get('/a-propos', [SiteController::class, 'about'])->name('about');
 Route::view('/contact', 'store.contact')->name('contact');
 Route::get('/secteurs', [SectorController::class, 'index'])->name('sectors.index');
 Route::get('/secteurs/{sector}', [SectorController::class, 'show'])->name('sectors.show');

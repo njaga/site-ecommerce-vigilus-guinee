@@ -100,6 +100,6 @@
 </section>
 @include('store.partials.clients', ['compact' => true])
 @include('store.partials.training')
-@include('store.partials.group-network')
 @include('store.partials.certifications-summary')
+@include('store.partials.group-network')
 @endsection

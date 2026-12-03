@@ -6,9 +6,20 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\BlogPost;
 use Illuminate\Http\Response;
+use Illuminate\View\View;
 
 class SiteController
 {
+    public function about(): View
+    {
+        $aboutCategories = Category::storefront()
+            ->whereIn('slug', ['cameras-ip', 'controle-dacces', 'detection-incendie'])
+            ->get()
+            ->keyBy('slug');
+
+        return view('store.about', compact('aboutCategories'));
+    }
+
     public function robots(): Response
     {
         if (! config('seo.default_indexable')) {

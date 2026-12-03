@@ -14,9 +14,12 @@ class ContactTest extends TestCase
     {
         config()->set(['site.address' => '', 'site.whatsapp' => '+224', 'services.google_maps.embed_api_key' => null, 'services.google_maps.query' => null]);
         $this->get(route('contact'))->assertOk()
-            ->assertSee('<h1>Contact</h1>', false)
+            ->assertSee('<h1>Contacter Vigilus Guinée</h1>', false)
             ->assertSee('Conakry, Guinée')
             ->assertSee('Localisation indicative')
+            ->assertSee('https://www.openstreetmap.org/export/embed.html?', false)
+            ->assertSee('"@type":"Organization"', false)
+            ->assertDontSee('"streetAddress"', false)
             ->assertSee('https://www.google.com/maps/search/', false)
             ->assertSee(route('quote.create'))->assertSee(route('training.index'))
             ->assertDontSee('https://wa.me/', false)
@@ -40,6 +43,24 @@ class ContactTest extends TestCase
             ->assertSee('referrerpolicy="strict-origin-when-cross-origin"', false)
             ->assertSee('https://wa.me/224610000001?', false)
             ->assertSee('Adresse de test');
+    }
+
+    public function test_verified_street_is_used_in_visible_contact_and_local_store_schema(): void
+    {
+        config()->set('site.street_address', 'Rue de test 42');
+
+        $home = $this->get(route('home'))->assertOk();
+        $contact = $this->get(route('contact'))->assertOk();
+        $about = $this->get(route('about'))->assertOk();
+
+        $contact->assertSee('Rue de test 42, Conakry, Guinée')
+            ->assertSee('Rue%20de%20test%2042', false)
+            ->assertSee('"@type":"ContactPage"', false);
+        $about->assertSee('"@type":"AboutPage"', false)->assertSee('Équipements de sécurité à Conakry');
+        foreach ([$home, $contact, $about] as $page) {
+            $page->assertSee('"@type":"Store"', false)
+                ->assertSee('"streetAddress":"Rue de test 42"', false);
+        }
     }
 
     public function test_invalid_whatsapp_values_never_become_outbound_links(): void

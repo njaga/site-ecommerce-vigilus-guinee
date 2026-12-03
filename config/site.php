@@ -7,6 +7,7 @@ return [
     'phone' => env('SITE_PHONE', '+224613824242'),
     'phone_secondary' => env('SITE_PHONE_SECONDARY', '+224613824243'),
     'address' => env('SITE_ADDRESS', 'Conakry, Guinée'),
+    'street_address' => env('SITE_STREET_ADDRESS'),
     'email' => env('SITE_EMAIL', 'contact@vigilus-guinee.com'),
     'whatsapp' => env('SITE_WHATSAPP', '+224613824242'),
     'legal_name' => env('SITE_LEGAL_NAME', 'Vigilus GN'),

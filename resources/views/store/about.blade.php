@@ -1,13 +1,13 @@
 @extends('layouts.store')
-@section('title', 'À propos de Vigilus Guinée | Distribution d’équipements de sécurité à Conakry')
-@section('meta_description', 'Découvrez Vigilus Guinée, implantation de Vigilus Groupe SA dédiée à la distribution d’équipements électroniques professionnels à Conakry, son approche et son réseau.')
+@section('title', 'Fournisseur Dahua à Conakry | À propos de Vigilus Guinée')
+@section('meta_description', 'Vigilus Guinée fournit à Conakry des équipements Dahua de vidéosurveillance, de contrôle d’accès et de détection incendie. Découvrez notre rôle et comment demander un devis.')
 @section('canonical', route('about'))
 @section('content')
-<section class="editorial-hero">
+<section class="editorial-hero about-intro">
     <div class="container-wide editorial-hero-layout">
         <div>
-            <h1 class="editorial-title">Vigilus Guinée</h1>
-            <p class="editorial-intro">À Conakry, nous distribuons des équipements de sécurité électronique pour les installateurs, les entreprises et les sites professionnels.</p>
+            <h1 class="editorial-title">Votre fournisseur Dahua à Conakry</h1>
+            <p class="editorial-intro">Vigilus Guinée représente Dahua en Guinée au sein de Vigilus Groupe SA. Nous vous accompagnons du choix des équipements jusqu’à la préparation de votre commande.</p>
             <div class="editorial-actions">
                 <a href="{{ route('catalog') }}" class="btn-red">Voir le catalogue <x-store-icon name="arrow-right" :size="18"/></a>
                 <a href="{{ route('contact') }}" class="btn-light">Nous contacter</a>
@@ -16,6 +16,30 @@
         <figure class="editorial-media">
             <img src="{{ asset('images/groupe/videosurveillance.webp') }}" alt="Caméra de vidéosurveillance" width="980" height="760" fetchpriority="high">
         </figure>
+    </div>
+</section>
+<section class="container-wide storefront-section about-offer" aria-labelledby="about-offer-title">
+    <div class="section-topline">
+        <h2 class="section-heading" id="about-offer-title">Équipements de sécurité à Conakry</h2>
+        <a class="section-link" href="{{ route('catalog') }}">Tout le catalogue <x-store-icon name="arrow-right" :size="17"/></a>
+    </div>
+    <p class="about-lead">Nous fournissons du matériel aux installateurs, aux entreprises et aux établissements qui équipent leurs locaux. Un besoin courant peut combiner plusieurs familles de produits.</p>
+    <div class="about-offer-grid">
+        @foreach([
+            ['cameras-ip', 'Vidéosurveillance', 'Caméras IP et enregistreurs pour couvrir les accès et conserver les images.', 'Caméra'],
+            ['controle-dacces', 'Contrôle d’accès', 'Lecteurs, contrôleurs et accessoires pour gérer les droits d’entrée.', 'Contrôle d’accès'],
+            ['detection-incendie', 'Détection incendie', 'Détecteurs, déclencheurs et centrales pour signaler un départ de feu.', 'Incendie'],
+        ] as [$slug, $title, $description, $keyword])
+            @php $category = $aboutCategories->get($slug); @endphp
+            <a class="about-offer-card" href="{{ $category ? route('category.show', $category) : route('catalog', ['q' => $keyword]) }}">
+                <img src="{{ asset('images/categories/'.$slug.'.webp') }}" alt="" width="660" height="500" loading="lazy" decoding="async">
+                <div>
+                    <h3>{{ $title }}</h3>
+                    <p>{{ $description }}</p>
+                    <span>Voir les équipements <x-store-icon name="arrow-right" :size="16"/></span>
+                </div>
+            </a>
+        @endforeach
     </div>
 </section>
 @include('store.partials.why-us')

@@ -36,6 +36,6 @@
     @endif
     <div>
         <dt class="contact-label"><x-store-icon name="pin" :size="18"/>Adresse</dt>
-        <dd>{{ config('site.address') ?: 'Conakry, Guinée' }}</dd>
+        <dd>{{ app(\App\Support\ContactChannels::class)->addressLine() }}</dd>
     </div>
 </dl>

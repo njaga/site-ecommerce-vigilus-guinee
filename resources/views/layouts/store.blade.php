@@ -16,6 +16,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/css/storefront.css', 'resources/js/app.js'])
+    @if(request()->routeIs('home', 'about', 'contact'))
+        @include('store.partials.local-business-data')
+    @endif
     @stack('jsonld')
 </head>
 <body class="store-body" data-currency-rates="{{ json_encode(config('currency.rates')) }}">
