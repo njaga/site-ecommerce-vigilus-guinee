@@ -13,6 +13,8 @@ class GroupAndCurrencyTest extends TestCase
 
     public function test_group_information_contacts_and_training_are_accessible(): void
     {
+        config()->set('site.phone', '+224 610 000 001');
+        config()->set('site.phone_secondary', '+224 610 000 002');
         config()->set('site.email', '');
         $this->get(route('home'))->assertOk()
             ->assertSee('Le représentant officiel exclusif')
