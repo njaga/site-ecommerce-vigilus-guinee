@@ -9,11 +9,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: PHP 8.3 + extensions
+      - name: PHP 8.4 + extensions
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
-          extensions: mbstring, dom, fileinfo, pdo_sqlite, xml, curl
+          php-version: '8.4'
+          extensions: mbstring, dom, fileinfo, pdo_sqlite, xml, xmlreader, xmlwriter, curl, gd, zip, iconv
           coverage: none
       - name: Composer
         run: |
@@ -28,7 +28,15 @@ jobs:
           npm install --no-audit --no-fund
           npm run build
       - name: Laravel tests
+        env:
+          APP_URL: http://localhost
+          SEO_APPROVED_LEGACY_HOSTS: localhost
         run: |
           cp .env.example .env
           php artisan key:generate
           php artisan test
+      - name: Vérifier les templates et le cache des routes
+        run: |
+          php artisan view:cache
+          php artisan route:cache
+          php artisan optimize:clear

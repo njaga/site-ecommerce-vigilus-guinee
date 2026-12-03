@@ -1,0 +1,9 @@
+#vig-analytics-consent[hidden], [data-vig-cookie-settings][hidden] { display: none !important; }
+#vig-analytics-consent { position: fixed; z-index: 1000; bottom: 1rem; left: 1rem; max-width: min(31rem, calc(100% - 2rem)); border: 1px solid #d9e2ec; border-radius: .85rem; background: #fff; color: #112539; box-shadow: 0 7px 28px #15263530; padding: 1rem 1.2rem; font: inherit; }
+#vig-analytics-consent h2 { font-size: 1.05rem; font-weight: 750; margin: 0 0 .35rem; }
+#vig-analytics-consent p { font-size: .92rem; margin: 0 0 .75rem; }
+#vig-analytics-consent a { color: #233d5a; text-decoration: underline; }
+#vig-analytics-consent .vig-consent-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+#vig-analytics-consent button { border: 1px solid #36506a; border-radius: .45rem; padding: .5rem .7rem; background: #fff; color: #13273b; font: inherit; font-weight: 650; cursor: pointer; }
+#vig-analytics-consent button:hover { background: #edf3f8; }
+[data-vig-cookie-settings] { text-decoration: underline; cursor: pointer; }
