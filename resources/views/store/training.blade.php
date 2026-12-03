@@ -4,24 +4,54 @@
 @section('canonical', route('training.index'))
 @section('robots', request()->has('session') ? 'noindex,follow' : 'index,follow')
 @section('content')
-<section class="training-page-hero container-wide">
-    <div><p class="section-eyebrow">Formations · Vigilus Guinée</p><h1>Le savoir-faire,<br>au service de vos projets.</h1><p>Installateurs, équipes techniques et entreprises : développez vos compétences autour des solutions Dahua.</p><div class="flex flex-wrap gap-3 mt-7"><a class="btn-red" href="#sessions">Voir les sessions</a><a class="btn-light" href="#demande">Organiser une session</a></div></div>
-    <div class="training-hero-brand"><img src="{{ asset(config('group.dahua_logo')) }}" alt="Dahua Technology" width="280" height="90"><p>{{ config('group.dahua_statement') }}</p><span>Des sessions pour vos équipes et vos projets.</span></div>
+<section class="editorial-hero">
+    <div class="container-wide editorial-hero-layout editorial-hero-training">
+        <div>
+            <h1 class="editorial-title">Formations Dahua</h1>
+            <p class="editorial-intro">Des formations sur les équipements Dahua pour les installateurs et les équipes techniques, à Conakry.</p>
+            <div class="editorial-actions">
+                <a class="btn-red" href="#demande">Demander une formation <x-store-icon name="arrow-right" :size="17"/></a>
+                <a class="btn-light" href="#sessions">Voir les sessions</a>
+            </div>
+        </div>
+        <aside class="training-partner">
+            <img src="{{ asset(config('group.dahua_logo')) }}" alt="Dahua Technology" width="280" height="90">
+            <p>{{ config('group.dahua_statement') }}</p>
+        </aside>
+    </div>
 </section>
 <section id="sessions" class="container-wide storefront-section">
-    <div class="section-topline"><div><p class="section-eyebrow">Le calendrier</p><h2 class="section-heading">Nos prochaines sessions.</h2></div><span class="text-sm text-quiet">Horaires de Conakry</span></div>
+    <div class="section-topline"><h2 class="section-heading">Prochaines sessions</h2>@if($sessions->isNotEmpty())<span class="text-sm text-quiet">Horaires de Conakry</span>@endif</div>
     @if($sessions->isEmpty())
-        <div class="training-empty"><x-store-icon name="file" :size="28"/><div><h3>Le prochain calendrier se prépare.</h3><p>Vous pouvez déjà demander une session pour votre entreprise ou nous faire part de votre intérêt.</p></div><a class="section-link" href="#demande">Nous contacter <x-store-icon name="arrow-right" :size="16"/></a></div>
+        <div class="training-empty"><x-store-icon name="calendar" :size="24"/><div><h3>Aucune session programmée</h3><p>Demandez une formation pour votre équipe ou demandez à recevoir les prochaines dates.</p></div><a class="section-link" href="#demande">Faire une demande <x-store-icon name="arrow-right" :size="16"/></a></div>
     @else
         <div class="training-sessions">
             @foreach($sessions as $session)
-                <article class="training-session-card"><div class="training-session-date"><strong>{{ $session->starts_at->format('d') }}</strong><span>{{ $session->starts_at->locale('fr')->translatedFormat('M Y') }}</span></div><div><span class="training-session-audience">{{ $session->audience }}</span><h3>{{ $session->title }}</h3><p class="training-session-description">{{ $session->description }}</p><p class="training-session-meta">{{ $session->starts_at->format('H:i') }} · {{ $session->location }}</p><a class="section-link" href="{{ route('training.index', ['session' => $session->id]) }}#demande">Demander à participer <x-store-icon name="arrow-right" :size="16"/></a></div></article>
+                <article class="training-session-card">
+                    <time class="training-session-date" datetime="{{ $session->starts_at->toIso8601String() }}">
+                        <strong>{{ $session->starts_at->format('d') }}</strong>
+                        <span>{{ $session->starts_at->locale('fr')->translatedFormat('M Y') }}</span>
+                    </time>
+                    <div>
+                        <h3>{{ $session->title }}</h3>
+                        <p class="training-session-meta">{{ $session->starts_at->format('H:i') }} · {{ $session->location }}</p>
+                        @if($session->audience)<p class="training-session-audience">{{ $session->audience }}</p>@endif
+                        <p class="training-session-description">{{ $session->description }}</p>
+                        <a class="section-link" href="{{ route('training.index', ['session' => $session->id]) }}#demande">
+                            Demander à participer <x-store-icon name="arrow-right" :size="16"/>
+                        </a>
+                    </div>
+                </article>
             @endforeach
         </div>
     @endif
 </section>
 <section id="demande" class="container-wide storefront-section training-request-layout">
-    <div><p class="section-eyebrow">Construisons votre session</p><h2 class="section-heading mt-4">Une formation adaptée<br>à votre équipe.</h2><p class="training-request-intro">Précisez le nombre de participants, vos objectifs et la période souhaitée. Notre équipe vous recontactera pour définir le programme et les modalités.</p><p class="text-sm text-quiet mt-5">Votre demande ne confirme pas une inscription. Dates, disponibilité et conditions seront convenues avec vous.</p></div>
+    <div>
+        <h2 class="section-heading">Demander une formation</h2>
+        <p class="training-request-intro">Précisez le nombre de participants, vos objectifs et la période souhaitée. Notre équipe vous recontactera pour confirmer le programme et les dates.</p>
+        <p class="text-sm text-quiet mt-4">La participation est confirmée par notre équipe après examen de la demande.</p>
+    </div>
     <div>
         @if(session('success'))<div role="status" class="bg-emerald-50 text-emerald-900 p-5 rounded-lg mb-5">{{ session('success') }}</div>@endif
         @if($errors->any())<div role="alert" class="bg-red-50 text-red-900 p-5 rounded-lg mb-5"><strong>Vérifiez les informations suivantes :</strong><ul class="list-disc pl-5 mt-2">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif

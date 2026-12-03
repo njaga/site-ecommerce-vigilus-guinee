@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use App\Services\LaunchPreflight;
@@ -45,8 +46,9 @@ class StorefrontDesignTest extends TestCase
             ->assertSee('aria-label="Menu mobile"', false)
             ->assertSee('Rechercher un produit Dahua')
             ->assertSee('Journal & conseils', false)
-            ->assertSee('Protégez ce qui')
-            ->assertSee('Équipements de sécurité électronique · Conakry');
+            ->assertSee('<h1>Équipements Dahua', false)
+            ->assertSee('Réseau Vigilus')
+            ->assertSee('Un projet à équiper ?');
     }
 
     public function test_featured_product_uses_its_real_associated_photo_not_fake_product_data(): void
@@ -62,6 +64,82 @@ class StorefrontDesignTest extends TestCase
             ->assertSee('storage/products/photo-reference-fictive.jpg')
             ->assertSee('Photo de démonstration du produit')
             ->assertSee('Notre sélection');
+    }
+
+    public function test_home_prioritizes_featured_and_varies_the_published_products_in_the_selection(): void
+    {
+        config(['catalog.preview_enabled' => false]);
+
+        $featured = $this->product();
+        $otherCategory = Category::create(['name' => 'Réseaux', 'slug' => 'reseaux', 'is_active' => true]);
+        $other = $featured->replicate()->fill([
+            'category_id' => $otherCategory->id, 'sku' => 'HOME-RESEAU', 'slug' => 'home-reseau', 'is_featured' => false,
+        ]);
+        $other->save();
+        $sameCategory = $featured->replicate()->fill([
+            'sku' => 'HOME-CAMERA', 'slug' => 'home-camera', 'is_featured' => false,
+        ]);
+        $sameCategory->save();
+        $draft = $featured->replicate()->fill([
+            'sku' => 'HOME-DRAFT', 'slug' => 'home-draft', 'is_active' => false,
+        ]);
+        $draft->save();
+
+        $this->get(route('home'))->assertOk()
+            ->assertSeeInOrder(['Notre sélection', $featured->sku, $other->sku, $sameCategory->sku, 'Équipements par catégorie', 'Solutions par secteur'])
+            ->assertDontSee($draft->sku);
+    }
+
+    public function test_home_best_sellers_use_only_confirmed_quantities(): void
+    {
+        config(['catalog.preview_enabled' => false]);
+
+        $first = $this->product();
+        $second = $first->replicate()->fill(['sku' => 'POPULAR-TWO', 'slug' => 'popular-two']);
+        $second->save();
+        $this->get(route('home'))->assertOk()->assertDontSee('Nos meilleures ventes');
+
+        foreach ([Order::CONFIRMED => [7, 2], Order::CANCELLED => [1, 30]] as $status => $quantities) {
+            $order = Order::create([
+                'reference' => 'TEST-'.$status, 'customer_name' => 'Client de test',
+                'customer_phone' => '+224600000000', 'city' => 'Conakry',
+                'address' => 'Adresse de test', 'subtotal_gnf' => 0, 'status' => $status,
+            ]);
+            foreach ([$first, $second] as $index => $product) {
+                $order->items()->create([
+                    'product_id' => $product->id, 'sku_snapshot' => $product->sku,
+                    'name_snapshot' => $product->name, 'unit_price_gnf' => 0,
+                    'quantity' => $quantities[$index], 'subtotal_gnf' => 0,
+                ]);
+            }
+        }
+
+        $this->get(route('home'))->assertOk()->assertSeeInOrder(['Nos meilleures ventes', $first->sku, $second->sku]);
+    }
+
+    public function test_home_aisles_link_to_their_category_and_do_not_duplicate_selection_cards(): void
+    {
+        config(['catalog.preview_enabled' => false]);
+
+        $featured = $this->product();
+        $category = Category::create(['name' => 'Caméras IP', 'slug' => 'cameras-ip', 'is_active' => true]);
+
+        foreach (range(1, 5) as $index) {
+            $product = $featured->replicate()->fill([
+                'sku' => 'AISLE-'.$index, 'slug' => 'aisle-'.$index, 'category_id' => $category->id,
+                'is_featured' => false, 'price_on_request' => true,
+            ]);
+            $product->save();
+        }
+
+        $page = $this->get(route('home'))->assertOk()
+            ->assertSee('Surveillez vos entrées et vos locaux')
+            ->assertSee(route('category.show', $category))
+            ->assertSee('Prix sur devis')
+            ->assertDontSee('Connectez et alimentez vos équipements');
+
+        $this->assertSame(1, substr_count($page->getContent(), 'id="card-reference-'.$featured->id.'"'));
+        $this->assertSame(1, substr_count($page->getContent(), 'id="card-reference-'.$product->id.'"'));
     }
 
     public function test_empty_category_is_not_promoted_in_home_or_catalog_sidebar(): void
@@ -86,7 +164,7 @@ class StorefrontDesignTest extends TestCase
     {
         $this->get(route('catalog'))->assertOk()
             ->assertSee('class="catalog-filters"', false)
-            ->assertSee('Affiner la sélection')
+            ->assertSee('Filtres et tri')
             ->assertSee('Aucune référence pour cette sélection');
 
         $this->get(route('catalog', ['q' => 'Modele non existant']))

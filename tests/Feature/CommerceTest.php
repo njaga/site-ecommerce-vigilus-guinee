@@ -37,7 +37,7 @@ class CommerceTest extends TestCase
 
     public function test_home_and_empty_catalog_are_available(): void
     {
-        $this->get('/')->assertOk()->assertSee('Protégez ce qui');
+        $this->get('/')->assertOk()->assertSee('<h1>Équipements Dahua', false);
         $this->get('/produits')->assertOk()->assertSee('Aucune référence pour cette sélection');
     }
 

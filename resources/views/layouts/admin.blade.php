@@ -15,7 +15,7 @@
 <div class="admin-shell">
     <aside class="admin-rail" aria-label="Navigation du back-office">
         <a href="{{ route('admin.home') }}" class="admin-rail-brand">
-            <img src="{{ config('site.brand_logo_url') }}" width="83" height="47"
+            <img src="{{ asset(config('site.brand_logo_url')) }}" width="83" height="47"
                  alt="Vigilus — logo du groupe">
             <span>Vigilus<span class="admin-brand-caption">Administration</span></span>
         </a>

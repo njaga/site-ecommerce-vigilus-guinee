@@ -23,13 +23,13 @@
     <header class="store-header">
         <div class="container-wide store-header-inner">
             <a href="{{ route('home') }}" class="store-brand" aria-label="Vigilus Groupe SA — boutique Guinée">
-                <img src="{{ config('site.brand_logo_url') }}" width="126" height="58"
+                <img src="{{ asset(config('site.brand_logo_url')) }}" width="126" height="58"
                      alt="Vigilus Groupe SA — logo officiel" class="store-brand-image">
             </a>
             <button type="button" data-open-search data-fallback-url="{{ route('catalog') }}" class="store-search-launch hidden md:flex" aria-haspopup="dialog"
                     aria-label="Rechercher un produit Dahua">
                 <x-store-icon name="search" :size="20" class="text-slate-500"/>
-                <span class="flex-1 text-left">Un équipement, une référence…</span>
+                <span class="flex-1 text-left">Rechercher un équipement ou une référence</span>
                 <kbd class="store-search-shortcut">Ctrl K</kbd>
             </button>
             <div class="store-header-actions">
@@ -52,6 +52,7 @@
                                     <span>{{ $navCategory->name }}</span><x-store-icon name="arrow-right" :size="14"/>
                                 </a>
                             @endforeach
+                            <a href="{{ route('sectors.index') }}">Secteurs <x-store-icon name="arrow-right" :size="17"/></a>
                             <a href="{{ route('about') }}">À propos de Vigilus Guinée <x-store-icon name="arrow-right" :size="17"/></a>
                             <a href="{{ route('contact') }}">Contact <x-store-icon name="arrow-right" :size="17"/></a>
                             <a href="{{ route('training.index') }}">Formations <x-store-icon name="arrow-right" :size="17"/></a>
@@ -77,7 +78,7 @@
                         Notre catalogue <x-store-icon name="chevron-down" :size="15"/>
                     </summary>
                     <div class="store-mega-menu">
-                        <p class="text-xs tracking-widest uppercase font-extrabold text-quiet">Explorer par famille d’équipements</p>
+                        <p class="font-bold text-sm">Catégories</p>
                         <div class="grid grid-cols-2 gap-x-6 mt-3">
                             @foreach($navCategories as $navCategory)
                                 @php $navVisual = app(\App\Support\CategoryVisuals::class)->for($navCategory); @endphp
@@ -91,6 +92,7 @@
                         <a href="{{ route('catalog') }}" class="font-extrabold text-rouge mt-3">Tout le catalogue <x-store-icon name="arrow-right" :size="16"/></a>
                     </div>
                 </details>
+                <a href="{{ route('sectors.index') }}" @class(['is-current' => request()->routeIs('sectors.*')])>Secteurs</a>
                 <a href="{{ route('about') }}" @class(['is-current' => request()->routeIs('about')])>À propos</a>
                 <a href="{{ route('training.index') }}" @class(['is-current' => request()->routeIs('training.*')])>Formations</a>
                 <a href="{{ route('solution.videosurveillance') }}" @class(['is-current' => request()->routeIs('solution.videosurveillance')])>Journal & conseils</a>
@@ -113,10 +115,7 @@
             class="store-search-dialog">
         <div class="store-search-dialog-panel">
             <div class="flex items-center justify-between gap-4 mb-5">
-                <div>
-                    <p class="text-xs tracking-[.17em] uppercase text-rouge font-extrabold">Recherche rapide</p>
-                    <h2 id="store-search-title" class="text-xl sm:text-2xl font-extrabold mt-1">Quel équipement recherchez-vous ?</h2>
-                </div>
+                <h2 id="store-search-title" class="text-xl sm:text-2xl font-bold">Rechercher un équipement</h2>
                 <button type="button" data-close-search class="store-search-close" aria-label="Fermer la recherche">
                     <x-store-icon name="close" :size="23"/>
                 </button>
@@ -153,46 +152,6 @@
         </div>
     </dialog>
     <main id="contenu">@yield('content')</main>
-    <footer class="store-footer">
-        <div class="container-wide py-14 lg:py-18">
-            <div class="grid sm:grid-cols-2 lg:grid-cols-[1.35fr_.85fr_.85fr_1.1fr] gap-9 lg:gap-14">
-                <div>
-                    <a href="{{ route('home') }}" class="store-footer-logo-wrap" aria-label="Vigilus Groupe SA — accueil">
-                        <img src="{{ config('site.brand_logo_url') }}" width="144" height="70" alt="Vigilus Groupe SA — logo officiel" loading="lazy">
-                    </a>
-                    <p class="mt-5 text-sm leading-relaxed max-w-xs">Vigilus Guinée accompagne vos projets de sécurité : équipements Dahua, conseil technique et formations pour les installateurs et les entreprises.</p>
-                    <p class="footer-dahua-statement">{{ config('group.dahua_statement') }}</p>
-                    <a href="https://groupevigilus.com/" target="_blank" rel="noopener noreferrer" class="inline-flex gap-2 items-center font-bold text-sm text-[#bde8f2] mt-5 hover:text-white">Découvrir le Groupe Vigilus <x-store-icon name="arrow-right" :size="16"/></a>
-                </div>
-                <nav class="store-footer-nav" aria-label="Navigation de la boutique">
-                    <h2>Explorer</h2>
-                    <a href="{{ route('home') }}">Accueil</a>
-                    <a href="{{ route('catalog') }}">Notre catalogue</a>
-                    <a href="{{ route('solution.videosurveillance') }}">Journal & conseils</a>
-                    <a href="{{ route('about') }}">À propos</a>
-                    <a href="{{ route('training.index') }}">Formations</a>
-                    <a href="{{ route('contact') }}">Contact</a>
-                    <a href="{{ route('quote.create') }}">Demande de devis</a>
-                </nav>
-                <nav class="store-footer-nav" aria-label="Liens utiles">
-                    <h2>Informations</h2>
-                    <a href="{{ route('legal.mentions') }}">Mentions légales</a>
-                    <a href="{{ route('legal.privacy') }}">Politique de confidentialité</a>
-                    <a href="{{ route('legal.sales') }}">Conditions commerciales</a>
-                    <a href="{{ route('cart.index') }}">Mon panier</a>
-                </nav>
-                <div class="store-footer-nav">
-                    <h2>Vigilus Guinée</h2>
-                    @include('store.partials.contact-details')
-                    <a href="{{ route('contact') }}" class="font-extrabold text-[#bde8f2] mt-2 hover:text-white">Échanger avec l'équipe <span aria-hidden="true">↗</span></a>
-                </div>
-            </div>
-            <div class="store-footer-bottom">
-                <span>© {{ date('Y') }} Vigilus Groupe SA · Guinée</span>
-                <span>Équipements de sécurité électronique · Conakry</span>
-            </div>
-        </div>
-    </footer>
-    @include('store.partials.whatsapp')
+    @include('store.partials.footer')
 </body>
 </html>

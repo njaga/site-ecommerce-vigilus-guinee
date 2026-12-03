@@ -1,34 +1,34 @@
-<article class="product-card group">
-    <a href="{{ route('product.show', $product->slug) }}" class="product-card-media" aria-label="Découvrir {{ $product->name }}">
-        @if($product->images->first())
-            <img src="{{ asset('storage/'.$product->images->first()->path) }}"
-                 alt="{{ $product->images->first()->alt ?: $product->name }}"
-                 width="460" height="410" loading="lazy">
+@php $photo = $product->images->first(); @endphp
+<article class="product-card">
+    <div class="product-card-media">
+        @if($photo)
+            <img src="{{ asset('storage/'.$photo->path) }}" alt="{{ $photo->alt ?: $product->name }}"
+                 width="460" height="410" loading="lazy" decoding="async">
         @else
             <div class="product-card-placeholder">
-                <x-store-icon name="package" :size="44"/>
+                <x-store-icon name="package" :size="30"/>
                 <span>Visuel à venir</span>
             </div>
         @endif
-        <span class="absolute left-4 top-4 text-[10px] font-bold tracking-wider uppercase text-slate-600 bg-white/95 border border-slate-200 px-2.5 py-1.5">{{ $product->brand }}</span>
-    </a>
-    <div class="p-4 sm:p-5 flex flex-col flex-1">
-        <p class="product-card-meta">{{ $product->sku }}</p>
-        <h3 class="product-card-name mt-3">
-            <a class="hover:text-rouge" href="{{ route('product.show', $product->slug) }}">{{ $product->name }}</a>
+    </div>
+    <div class="product-card-body">
+        <p id="card-reference-{{ $product->id }}" class="product-card-meta">{{ $product->sku }}</p>
+        <h3 class="product-card-name">
+            <a class="product-card-link" aria-describedby="card-reference-{{ $product->id }}" href="{{ route('product.show', $product->slug) }}">{{ $product->name }}</a>
         </h3>
-        <div class="mt-auto pt-5">
-            @if($product->display_price_gnf !== null)
+        @if($showSpecifications ?? true)
+            <x-product-spec-summary :specifications="$product->specifications" />
+        @endif
+        <div class="product-card-footer">
+            <div>
                 <strong class="product-card-price"><x-store-price :amount="$product->display_price_gnf"/></strong>
-            @else
-                <strong class="text-rouge font-extrabold text-sm">Prix sur devis</strong>
-            @endif
-            <p class="product-card-availability mt-2 {{ $product->can_order ? 'is-available' : '' }}">
-                {{ $product->can_order ? 'Disponible à la demande' : 'Disponibilité à confirmer' }}
-            </p>
-            <a class="product-card-cta mt-5" href="{{ route('product.show', $product->slug) }}">
-                <span>Voir la fiche</span><x-store-icon name="arrow-right" :size="17"/>
-            </a>
+                @if($product->display_price_gnf !== null || $product->can_order)
+                    <p class="product-card-availability {{ $product->can_order ? 'is-available' : '' }}">
+                        {{ $product->can_order ? 'Disponible sur demande' : 'Disponibilité à confirmer' }}
+                    </p>
+                @endif
+            </div>
+            <span class="product-card-arrow"><x-store-icon name="arrow-right" :size="17"/></span>
         </div>
     </div>
 </article>

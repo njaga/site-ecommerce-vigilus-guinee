@@ -28,11 +28,9 @@ return [
     'delivery_terms' => env('SITE_DELIVERY_TERMS', ''),
     'returns_terms' => env('SITE_RETURNS_TERMS', ''),
     'warranty_terms' => env('SITE_WARRANTY_TERMS', ''),
-    // Logo officiel du site public de Vigilus Groupe SA : à héberger localement
-    // après validation de la charte, avant mise en production.
     'brand_logo_url' => env('SITE_BRAND_LOGO_URL')
-        ?: 'https://www.groupevigilus.com/media/site/logo.png',
+        ?: '/images/brand/vigilus-groupe.png',
     'hero_illustration_url' => env('SITE_HERO_ILLUSTRATION_URL')
-        ?: 'https://www.groupevigilus.com/media/services/videosurveillance.jpg',
+        ?: '/images/accueil/camera-de-surveillance.webp',
 
 ];

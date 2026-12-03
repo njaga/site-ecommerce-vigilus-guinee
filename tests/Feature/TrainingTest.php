@@ -33,7 +33,7 @@ class TrainingTest extends TestCase
 
     public function test_calendar_exposes_only_published_future_sessions_and_empty_state(): void
     {
-        $this->get(route('training.index'))->assertOk()->assertSee('Le prochain calendrier se prépare.');
+        $this->get(route('training.index'))->assertOk()->assertSee('Aucune session programmée');
         $public = TrainingSession::create($this->sessionData());
         TrainingSession::create($this->sessionData(['title' => 'Brouillon privé', 'is_published' => false]));
         TrainingSession::create($this->sessionData(['title' => 'Session terminée', 'starts_at' => now()->subDay()]));

@@ -7,42 +7,56 @@
     $channels = app(\App\Support\ContactChannels::class);
     $whatsappUrl = $channels->whatsappUrl();
     $mapEmbedUrl = $channels->mapEmbedUrl();
+    $mapQuery = $channels->mapQuery();
+    $cityOnly = in_array($mapQuery, ['Conakry', 'Conakry, Guinée'], true);
 @endphp
-<section class="contact-hero container-wide">
-    <p class="section-eyebrow">Contact · Vigilus Guinée</p>
-    <h1>Parlons de votre projet.</h1>
-    <p>Un équipement, un conseil ou une formation : notre équipe vous accompagne dans vos projets de sécurité électronique.</p>
-</section>
+<header class="public-page-heading">
+    <div class="container-wide">
+        <h1>Contact</h1>
+        <p>Joignez l’équipe de Conakry pour un équipement Dahua, un devis ou une formation.</p>
+    </div>
+</header>
 <section class="container-wide contact-layout" aria-label="Coordonnées et localisation">
-    <div class="contact-information">
-        <p class="section-eyebrow">À votre écoute</p>
-        <h2>Votre interlocuteur à Conakry.</h2>
+    <div class="contact-information public-panel">
+        <h2>Coordonnées</h2>
         @include('store.partials.contact-details')
         @if($whatsappUrl)
-            <a class="whatsapp-action" href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer">Écrire sur WhatsApp <x-store-icon name="arrow-right" :size="17"/><span class="sr-only"> (nouvel onglet)</span></a>
-        @else
-            <p class="contact-pending">WhatsApp · +224 — numéro complet à venir</p>
-        @endif
-    </div>
-    <div class="contact-map-card">
-        @if($mapEmbedUrl)
-            <iframe class="contact-map" title="Localisation : {{ $channels->mapQuery() }}" src="{{ $mapEmbedUrl }}" width="800" height="430" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-        @else
-            <div class="contact-map-placeholder">
-                <span class="contact-location-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
-                <strong>{{ $channels->mapQuery() }}</strong>
-                <span>Retrouvez notre ville sur Google Maps.</span>
-                <a class="btn-light" href="{{ $channels->mapUrl() }}" target="_blank" rel="noopener noreferrer">Ouvrir la carte <x-store-icon name="arrow-right" :size="17"/><span class="sr-only"> (nouvel onglet)</span></a>
+            <div class="contact-information-actions">
+                <a class="whatsapp-action" href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer">
+                    <x-store-icon name="whatsapp" :size="18"/> Écrire sur WhatsApp<span class="sr-only"> (nouvel onglet)</span>
+                </a>
             </div>
         @endif
-        <div class="contact-map-caption"><div><strong>Vigilus Guinée</strong><p>{{ config('site.address') ?: 'Localisation indicative à Conakry. Adresse précise à venir.' }}</p></div><a href="{{ $channels->mapUrl() }}" target="_blank" rel="noopener noreferrer" aria-label="Voir la localisation sur Google Maps (nouvel onglet)"><x-store-icon name="arrow-right" :size="20"/></a></div>
     </div>
-</section>
-<section class="container-wide storefront-section" aria-labelledby="contact-needs">
-    <div class="section-topline"><h2 id="contact-needs" class="section-heading">Comment pouvons-nous vous aider ?</h2></div>
-    <div class="contact-needs">
-        <a class="contact-need" href="{{ route('quote.create') }}"><x-store-icon name="file" :size="27"/><h3>Équiper votre projet</h3><p>Décrivez votre besoin et recevez une proposition adaptée.</p><span class="section-link">Demander un devis <x-store-icon name="arrow-right" :size="17"/></span></a>
-        <a class="contact-need" href="{{ route('training.index') }}#demande"><x-store-icon name="shield" :size="27"/><h3>Former vos équipes</h3><p>Préparez une session pour vos installateurs ou votre entreprise.</p><span class="section-link">Parler de votre formation <x-store-icon name="arrow-right" :size="17"/></span></a>
+    <div class="contact-aside">
+        <div class="contact-location public-panel">
+            <div class="contact-location-copy">
+                <x-store-icon name="pin" :size="23"/>
+                <div>
+                    <h2>Localisation</h2>
+                    <p>{{ $mapQuery }}</p>
+                    @if($cityOnly)
+                        <p class="contact-map-note">Localisation indicative. L’adresse du bureau reste à confirmer.</p>
+                    @endif
+                </div>
+            </div>
+            @if($mapEmbedUrl)
+                <iframe class="contact-map" title="Localisation : {{ $mapQuery }}" src="{{ $mapEmbedUrl }}" width="800" height="430" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            @endif
+            <a class="btn-light" href="{{ $channels->mapUrl() }}" target="_blank" rel="noopener noreferrer">Ouvrir dans Google Maps <x-store-icon name="arrow-right" :size="17"/><span class="sr-only"> (nouvel onglet)</span></a>
+        </div>
+        <nav class="contact-needs" aria-label="Devis et formations">
+            <a class="contact-need public-panel" href="{{ route('quote.create') }}">
+                <x-store-icon name="file" :size="24"/>
+                <div><strong>Demander un devis</strong><p>Indiquez les références et les quantités souhaitées.</p></div>
+                <x-store-icon name="arrow-right" :size="19"/>
+            </a>
+            <a class="contact-need public-panel" href="{{ route('training.index') }}#demande">
+                <x-store-icon name="calendar" :size="24"/>
+                <div><strong>Préparer une formation</strong><p>Consultez les sessions ou contactez-nous pour votre équipe.</p></div>
+                <x-store-icon name="arrow-right" :size="19"/>
+            </a>
+        </nav>
     </div>
 </section>
 @endsection

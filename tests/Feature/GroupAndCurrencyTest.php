@@ -16,8 +16,8 @@ class GroupAndCurrencyTest extends TestCase
         config()->set('site.email', '');
         $this->get(route('home'))->assertOk()
             ->assertSee('Le représentant officiel exclusif')
-            ->assertSee('Téléphone 1')->assertSee('Téléphone 2')
-            ->assertSee('Adresse email à venir')
+            ->assertSee('Téléphones')
+            ->assertDontSee('mailto:', false)
             ->assertSee('data-currency-select', false)
             ->assertSee('ISO 29001')->assertSee('ISO 45001')
             ->assertSee('images/flags/ae.svg');
@@ -25,7 +25,7 @@ class GroupAndCurrencyTest extends TestCase
         $this->get(route('about'))->assertOk()
             ->assertSee('Vigilus Properties')->assertSee('Vigilus Mobility')
             ->assertSee('Vigilus Facilities')->assertSee('Spear')
-            ->assertSee('Toutes basées au Sénégal.')
+            ->assertSee('Filiales du Groupe au Sénégal')
             ->assertSee('Confection de tenues');
 
         $this->get(route('quote.create', ['sujet' => 'formation']))->assertOk()

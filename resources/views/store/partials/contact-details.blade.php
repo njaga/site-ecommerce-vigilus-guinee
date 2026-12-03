@@ -1,16 +1,41 @@
-<div class="contact-details">
-    @foreach(['phone' => 'Téléphone 1', 'phone_secondary' => 'Téléphone 2'] as $key => $label)
-        <div><span class="contact-label">{{ $label }}</span>
-            @if(config('site.'.$key))
-                <a href="tel:{{ preg_replace('/[^+0-9]/', '', config('site.'.$key)) }}">{{ config('site.'.$key) }}</a>
+@php
+    $compact = $compact ?? false;
+    $phones = array_filter([config('site.phone'), config('site.phone_secondary')]);
+    $email = config('site.email');
+@endphp
+<dl @class(['contact-details', 'contact-details-compact' => $compact])>
+    @if($phones || ! $compact)
+        <div>
+            <dt class="contact-label"><x-store-icon name="phone" :size="18"/>{{ count($phones) > 1 ? 'Téléphones' : 'Téléphone' }}</dt>
+            @if($phones)
+                <dd>
+                    <ul class="contact-phone-list">
+                        @foreach($phones as $phone)
+                            @php
+                                $dial = preg_replace('/[^+0-9]/', '', $phone);
+                                $label = preg_replace('/^(\+224)(\d{3})(\d{2})(\d{2})(\d{2})$/', '$1 $2 $3 $4 $5', $dial, 1, $formatted);
+                            @endphp
+                            <li><a href="tel:{{ $dial }}">{{ $formatted ? $label : $phone }}</a></li>
+                        @endforeach
+                    </ul>
+                </dd>
             @else
-                <span class="contact-placeholder">+224 XXX XX XX XX <small>À venir</small></span>
+                <dd class="contact-placeholder">Numéro à confirmer</dd>
             @endif
         </div>
-    @endforeach
-    <div><span class="contact-label">Email</span>
-        @if(config('site.email'))<a href="mailto:{{ config('site.email') }}">{{ config('site.email') }}</a>
-        @else<span class="contact-placeholder">Adresse email à venir</span>@endif
+    @endif
+    @if($email || ! $compact)
+        <div>
+            <dt class="contact-label"><x-store-icon name="mail" :size="18"/>E-mail</dt>
+            @if($email)
+                <dd><a href="mailto:{{ $email }}">{{ $email }}</a></dd>
+            @else
+                <dd class="contact-placeholder">Adresse e-mail à confirmer</dd>
+            @endif
+        </div>
+    @endif
+    <div>
+        <dt class="contact-label"><x-store-icon name="pin" :size="18"/>Adresse</dt>
+        <dd>{{ config('site.address') ?: 'Conakry, Guinée' }}</dd>
     </div>
-    <div><span class="contact-label">Adresse</span><span>{{ config('site.address') ?: 'Conakry, Guinée · adresse précise à venir' }}</span></div>
-</div>
+</dl>

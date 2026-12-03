@@ -49,8 +49,13 @@ class SiteController
             [route('contact'), now()],
             [route('training.index'), now()],
             [route('catalog'), now()],
+            [route('sectors.index'), null],
             [route('solution.videosurveillance'), now()],
         ];
+
+        foreach (array_keys(config('sectors')) as $sector) {
+            $urls[] = [route('sectors.show', $sector), null];
+        }
 
         foreach (Category::where('is_active', true)->whereHas('products', fn ($q) => $q->where('is_active', true))->get() as $category) {
             $urls[] = [route('category.show', $category), $category->updated_at];

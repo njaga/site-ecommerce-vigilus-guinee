@@ -14,7 +14,7 @@ class ContactTest extends TestCase
     {
         config()->set(['site.address' => '', 'site.whatsapp' => '+224', 'services.google_maps.embed_api_key' => null, 'services.google_maps.query' => null]);
         $this->get(route('contact'))->assertOk()
-            ->assertSee('Parlons de votre projet.')
+            ->assertSee('<h1>Contact</h1>', false)
             ->assertSee('Conakry, Guinée')
             ->assertSee('Localisation indicative')
             ->assertSee('https://www.google.com/maps/search/', false)

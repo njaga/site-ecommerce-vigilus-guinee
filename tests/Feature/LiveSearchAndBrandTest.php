@@ -136,11 +136,11 @@ class LiveSearchAndBrandTest extends TestCase
             ->assertSee('data-suggestions-url=', false)
             ->assertSee('Recherches fréquentes')
             ->assertSee('Vigilus Groupe SA — logo officiel')
-            ->assertSee('www.groupevigilus.com/media/site/logo.png')
+            ->assertSee(asset('images/brand/vigilus-groupe.png'))
             ->assertSee('À propos')
-            ->assertSee('Choisissez vos équipements')
-            ->assertSee('Nos clients')
-            ->assertSee('Recevez votre proposition');
+            ->assertSee('Voir le catalogue')
+            ->assertSee('Clients du Groupe Vigilus')
+            ->assertSee('Devis matériel');
     }
 
     public function test_home_categories_have_contextual_editorial_images(): void
@@ -149,9 +149,8 @@ class LiveSearchAndBrandTest extends TestCase
         $this->product($category);
 
         $this->get(route('home'))->assertOk()
-            ->assertSee('category-image-card-img', false)
-            ->assertSee('Illustration : Caméras de surveillance')
-            ->assertSee('www.groupevigilus.com/media/services/videosurveillance.jpg');
+            ->assertSee('alt="" class="category-image-card-img"', false)
+            ->assertSee(asset('images/categories/cameras-ip.webp'));
     }
 
     public function test_contextual_images_for_equipment_families_are_distinct(): void
@@ -167,19 +166,18 @@ class LiveSearchAndBrandTest extends TestCase
         );
         $this->assertNotSame($camera['url'], $access['url']);
         $this->assertNotSame($camera['url'], $network['url']);
-        $this->assertStringStartsWith('https://', $camera['url']);
+        $this->assertSame(asset('images/categories/cameras-ip.webp'), $camera['url']);
     }
 
     public function test_about_is_public_and_preserves_group_client_scope(): void
     {
         $this->get(route('about'))->assertOk()
-            ->assertSee('Pourquoi nous choisir')
-            ->assertSee('Nos clients.')
+            ->assertSee('Ce que fait notre équipe')
+            ->assertSee('Clients du Groupe Vigilus')
             ->assertSee('Quelques références du Groupe Vigilus')
-            ->assertSee('Nos partenaires et notre écosystème')
-            ->assertSee('Marque du catalogue')
+            ->assertSee('Dahua et le Groupe Vigilus')
             ->assertSee('Vigilus Groupe SA')
-            ->assertSee('La bonne référence');
+            ->assertSee('Conseil technique');
     }
 
     public function test_about_is_in_sitemap_only_when_indexing_enabled(): void

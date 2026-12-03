@@ -8,13 +8,21 @@ use Illuminate\Support\Str;
 class CategoryVisuals
 {
     /**
-     * Editorial illustrations, never evidence of an exact manufacturer SKU.
-     * Filenames and external references are documented for manual rights review.
+     * Representative product photographs and thematic fallbacks for category links.
      *
      * @return array{url:string,source:string,label:string}
      */
     public function for(Category $category): array
     {
+        $visual = config('visuals.category_images')[$category->slug] ?? null;
+
+        if ($visual) {
+            return [
+                'url' => asset("images/categories/{$category->slug}.webp"),
+                ...$visual,
+            ];
+        }
+
         $name = Str::lower(Str::ascii($category->name.' '.$category->slug));
         foreach (config('visuals.category_rules') as $rule) {
             foreach ($rule['matches'] as $word) {

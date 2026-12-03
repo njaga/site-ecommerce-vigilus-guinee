@@ -20,9 +20,30 @@
 @endpush
 @endif
 @section('content')
+@php
+    $listingRoute = $category ? route('category.show', $category) : route('catalog');
+    $legacyCategory = $category ? null : request('categorie');
+    $listingContext = array_filter(['categorie' => $legacyCategory]);
+    $sortOptions = [
+        '' => 'Les plus récents',
+        'nom' => 'Nom A–Z',
+        'prix-croissant' => 'Prix croissant',
+        'prix-decroissant' => 'Prix décroissant',
+    ];
+    $sort = request('tri');
+    $sort = is_string($sort) && array_key_exists($sort, $sortOptions) ? $sort : '';
+    $inStock = request()->boolean('en_stock');
+    $activeFilters = array_filter([
+        'q' => $search !== '' ? '« '.$search.' »' : null,
+        'tri' => $sort !== '' ? $sortOptions[$sort] : null,
+        'en_stock' => $inStock ? 'En stock' : null,
+    ]);
+    $filterQuery = array_filter(['q' => $search, 'tri' => $sort, 'en_stock' => $inStock ? '1' : null], fn ($value) => $value !== '' && $value !== null);
+    $clearUrl = $listingRoute.($listingContext ? '?'.http_build_query($listingContext) : '');
+@endphp
 <section class="catalog-heading">
-    <div class="container-wide py-10 lg:py-14">
-        <nav class="text-xs text-quiet flex items-center gap-2 mb-6" aria-label="Fil d'Ariane">
+    <div class="container-wide catalog-heading-inner">
+        <nav class="text-xs text-quiet flex flex-wrap items-center gap-2 mb-4" aria-label="Fil d'Ariane">
             <a href="{{ route('home') }}" class="hover:text-rouge">Accueil</a>
             <x-store-icon name="chevron-right" :size="13"/>
             @if($category)<a href="{{ route('catalog') }}" class="hover:text-rouge">Catalogue</a>
@@ -30,49 +51,48 @@
             @else<span>Catalogue Dahua</span>@endif
         </nav>
 
-        <div class="flex flex-wrap justify-between items-end gap-5 mt-4">
+        <div class="flex flex-wrap justify-between items-end gap-4">
             <div>
                 <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">{{ $category ? $category->name : 'Nos équipements' }}</h1>
-                <p class="text-quiet max-w-3xl mt-4 leading-relaxed">{{ $category?->description ?: 'Les références Dahua pour votre projet de sécurité.' }}</p>
+                <p class="text-quiet max-w-3xl mt-4 leading-relaxed">{{ $category?->description ?: 'Caméras, enregistreurs, contrôle d’accès et alarmes Dahua.' }}</p>
             </div>
-            <a href="{{ route('quote.create') }}" class="btn-light text-sm">Besoin d’un conseil ? <x-store-icon name="arrow-right" :size="17"/></a>
+            <a href="{{ route('quote.create') }}" class="btn-light text-sm">Demander un devis <x-store-icon name="arrow-right" :size="17"/></a>
         </div>
     </div>
 </section>
-<div class="container-wide mt-8 lg:mt-12 grid lg:grid-cols-[248px_minmax(0,1fr)] gap-6 lg:gap-9">
+<div class="container-wide catalog-layout">
     <aside class="catalog-sidebar self-start">
-        <details class="catalog-filters" id="catalog-filters" @if(request()->hasAny(['q','tri','en_stock'])) open @endif>
+        <details class="catalog-filters" id="catalog-filters" @if($activeFilters && $products->isEmpty()) open @endif>
             <summary class="catalog-filters-summary lg:hidden">
-                <span class="flex items-center gap-2"><x-store-icon name="filter" :size="18"/> Affiner la sélection</span>
+                <span class="flex items-center gap-2"><x-store-icon name="filter" :size="18"/> Filtres et tri</span>
                 <x-store-icon name="chevron-down" :size="19"/>
             </summary>
-            <form class="catalog-filters-body" action="{{ $category ? route('category.show', $category) : route('catalog') }}" method="GET">
-                <div class="hidden lg:block text-sm font-extrabold pt-1">Affiner la sélection</div>
+            <form class="catalog-filters-body" action="{{ $listingRoute }}" method="GET">
+                @if($legacyCategory)
+                    <input type="hidden" name="categorie" value="{{ $legacyCategory }}">
+                @endif
+                <div class="hidden lg:block text-sm font-bold">Filtres et tri</div>
                 <div><label class="input-label" for="product-query">Rechercher</label>
                     <input id="product-query" name="q" type="search" class="field text-sm" value="{{ $search }}" placeholder="Caméra, NVR, modèle…"></div>
                 <div><label class="input-label" for="sort">Trier par</label>
                     <select name="tri" id="sort" class="field text-sm">
-                        <option value="">Les plus récents</option>
-                        <option value="nom" @selected(request('tri') === 'nom')>Nom A–Z</option>
-                        <option value="prix-croissant" @selected(request('tri') === 'prix-croissant')>Prix croissant</option>
-                        <option value="prix-decroissant" @selected(request('tri') === 'prix-decroissant')>Prix décroissant</option>
+                        @foreach($sortOptions as $value => $label)
+                            <option value="{{ $value }}" @selected($sort === $value)>{{ $label }}</option>
+                        @endforeach
                     </select></div>
-                <label class="catalog-filter-label"><input class="accent-rouge" type="checkbox" name="en_stock" value="1" @checked(request('en_stock'))> En stock uniquement</label>
+                <label class="catalog-filter-label"><input class="accent-rouge" type="checkbox" name="en_stock" value="1" @checked($inStock)> En stock uniquement</label>
                 <button class="btn-red w-full text-sm" type="submit">Afficher les résultats</button>
-                @if(request()->hasAny(['q','tri','en_stock']))
-                    <a class="text-rouge font-bold text-xs text-center" href="{{ $category ? route('category.show', $category) : route('catalog') }}">Effacer les filtres</a>
-                @endif
             </form>
         </details>
         <nav class="catalog-category-links" aria-label="Familles d'équipements">
             <h2 id="catalog-categories-title" class="text-xs uppercase tracking-widest font-extrabold text-quiet mb-4">Catégories</h2>
             <div class="catalog-category-scroll" tabindex="0" role="region" aria-labelledby="catalog-categories-title">
-            <a href="{{ route('catalog') }}" @class(['catalog-category-link', 'is-current' => ! $category]) @if(! $category) aria-current="page" @endif>
+            <a href="{{ route('catalog') }}" @class(['catalog-category-link', 'is-current' => ! $category && ! $legacyCategory]) @if(! $category && ! $legacyCategory) aria-current="page" @endif>
                 <span class="catalog-category-all"><x-store-icon name="package" :size="20"/></span>
                 <span>Tout le catalogue</span><x-store-icon name="chevron-right" :size="14"/></a>
             @foreach($categories as $item)
                 @php $categoryVisual = app(\App\Support\CategoryVisuals::class)->for($item); @endphp
-                <a href="{{ route('category.show', $item) }}" @class(['catalog-category-link', 'is-current' => $category?->id === $item->id]) @if($category?->id === $item->id) aria-current="page" @endif>
+                <a href="{{ route('category.show', $item) }}" @class(['catalog-category-link', 'is-current' => ($category?->slug ?? $legacyCategory) === $item->slug]) @if(($category?->slug ?? $legacyCategory) === $item->slug) aria-current="page" @endif>
                     <img class="catalog-category-thumbnail" src="{{ $categoryVisual['url'] }}" alt="" width="40" height="40" loading="lazy">
                     <span>{{ $item->name }}</span><x-store-icon name="chevron-right" :size="14"/>
                 </a>
@@ -81,27 +101,35 @@
         </nav>
     </aside>
     <div class="min-w-0">
-        <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
-            <p class="text-sm text-quiet"><strong class="text-ink text-base">{{ $products->total() }}</strong> {{ $products->total() > 1 ? 'équipements' : 'équipement' }}</p>
-            @if($search)
-                <p class="text-xs text-quiet">Recherche : <span class="text-ink font-bold">« {{ $search }} »</span></p>
+        <div class="catalog-results-bar">
+            <p><strong>{{ $products->total() }}</strong> {{ $products->total() > 1 ? 'références' : 'référence' }}</p>
+            @if($activeFilters)
+                <ul class="catalog-active-filters" aria-label="Filtres actifs">
+                    @foreach($activeFilters as $key => $label)
+                        @php $remainingFilters = $listingContext + array_diff_key($filterQuery, [$key => true]); @endphp
+                        <li><a class="catalog-filter-chip" href="{{ $listingRoute.($remainingFilters ? '?'.http_build_query($remainingFilters) : '') }}" aria-label="Retirer le filtre {{ $label }}">
+                            {{ $label }} <x-store-icon name="close" :size="13"/>
+                        </a></li>
+                    @endforeach
+                    <li><a class="catalog-filter-reset" href="{{ $clearUrl }}">Tout effacer</a></li>
+                </ul>
             @endif
         </div>
         @if($products->count())
-            <div class="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-5">
+            <div class="catalog-product-grid">
                 @foreach($products as $product)
                     @include('store.partials.product-card', ['product' => $product])
                 @endforeach
             </div>
             {{ $products->onEachSide(1)->links('pagination.vigilus') }}
         @else
-            <div class="bg-cloud border border-slate-200 py-16 px-8 text-center">
+            <div class="storefront-empty catalog-empty">
                 <x-store-icon name="search" :size="35" class="text-slate-400 mx-auto"/>
                 <h2 class="text-xl font-extrabold mt-5">Aucune référence pour cette sélection</h2>
-                <p class="text-sm text-quiet mt-3 max-w-md mx-auto">Essayez une autre recherche ou demandez directement les modèles et quantités souhaités à notre équipe.</p>
+                <p class="text-sm text-quiet mt-3 max-w-md mx-auto">Vérifiez la référence ou retirez un filtre pour élargir la recherche.</p>
                 <div class="mt-6 flex flex-wrap justify-center gap-3">
-                    <a href="{{ route('catalog') }}" class="btn-light text-sm">Tout le catalogue</a>
-                    <a href="{{ route('quote.create') }}" class="btn-red text-sm">Faire une demande</a>
+                    <a href="{{ $activeFilters ? $clearUrl : route('catalog') }}" class="btn-light text-sm">{{ $activeFilters ? 'Effacer les filtres' : 'Tout le catalogue' }}</a>
+                    <a href="{{ route('quote.create') }}" class="btn-red text-sm">Demander un devis</a>
                 </div>
             </div>
         @endif
