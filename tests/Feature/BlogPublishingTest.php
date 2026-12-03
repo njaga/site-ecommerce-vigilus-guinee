@@ -44,10 +44,9 @@ class BlogPublishingTest extends TestCase
     public function test_old_public_url_is_now_a_clean_editorial_journal(): void
     {
         $this->get(route('solution.videosurveillance'))->assertOk()
-            ->assertSee('Le journal Vigilus')
-            ->assertSee('Actualités')
+            ->assertSee('Journal et conseils')
             ->assertDontSee('journal-feature-grid', false)
-            ->assertSee('Le journal arrive bientôt.')
+            ->assertSee('Aucun article publié')
             ->assertDontSee('Photographies du produit publiées');
     }
 
@@ -271,7 +270,7 @@ class BlogPublishingTest extends TestCase
         $this->assertSame(0, BlogPost::published()->count());
 
         $this->get(route('solution.videosurveillance'))->assertOk()
-            ->assertSee('Le journal arrive bientôt.')
+            ->assertSee('Aucun article publié')
             ->assertDontSee('Choisir ses caméras de vidéosurveillance à Conakry');
 
         $this->actingAs($this->editor())
@@ -309,7 +308,7 @@ class BlogPublishingTest extends TestCase
             ->assertSee('data-blog-tool="heading"', false)
             ->assertSee('data-blog-tool="bold"', false)
             ->assertSee('data-blog-tool="link"', false)
-            ->assertSee('Articles du journal');
+            ->assertSee('Articles');
     }
 
 }

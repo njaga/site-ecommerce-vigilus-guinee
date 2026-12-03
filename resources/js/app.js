@@ -1,5 +1,13 @@
 import './blog-editor.js';
+import './currency.js';
+import './disclosure-panels.js';
+import './store-header.js';
+import './training.js';
 import './search-overlay.js';
+
+if (document.querySelector('[data-store-intro]')) {
+    import('./store-motion.js').catch((error) => console.warn('Animations de la boutique indisponibles.', error));
+}
 
 // Interaction progressive : le contenu et les liens restent accessibles sans JS.
 document.addEventListener('click', (event) => {

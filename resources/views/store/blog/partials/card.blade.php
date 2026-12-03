@@ -1,23 +1,24 @@
-@php $featured = ($variant ?? '') === 'featured'; @endphp
-<article class="journal-card {{ $featured ? 'journal-card-featured' : '' }}">
-    <div class="journal-card-date">
-        <span>{{ mb_strtoupper($post->published_at->locale('fr')->translatedFormat('M')) }}</span>
-        <strong>{{ $post->published_at->format('d') }}</strong>
-    </div>
-    <a href="{{ route('blog.show', $post->slug) }}" class="journal-card-image" aria-label="Lire {{ $post->title }}">
-        @if($post->cover_url)
+@php
+    $featured = ($variant ?? '') === 'featured';
+    $heading = ($heading ?? 'h2') === 'h3' ? 'h3' : 'h2';
+@endphp
+<article @class(['journal-card', 'journal-card-featured' => $featured])>
+    @if($post->cover_url)
+        <div class="journal-card-image">
             <img src="{{ $post->cover_url }}" alt="{{ $post->cover_alt }}"
-                width="{{ $featured ? 900 : 550 }}" height="{{ $featured ? 650 : 400 }}" loading="{{ $featured ? 'eager' : 'lazy' }}">
-        @else
-            <span class="journal-card-image-empty">Vigilus Guinée</span>
-        @endif
-    </a>
+                 width="{{ $featured ? 900 : 550 }}" height="{{ $featured ? 650 : 400 }}"
+                 loading="{{ $featured ? 'eager' : 'lazy' }}" decoding="async">
+        </div>
+    @endif
     <div class="journal-card-content">
-        <p class="journal-card-category">{{ $post->category }}</p>
-        <h2 class="journal-card-title"><a href="{{ route('blog.show', $post->slug) }}">{{ $post->title }}</a></h2>
+        <div class="journal-card-meta">
+            <span>{{ $post->category }}</span>
+            <time datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->locale('fr')->translatedFormat('d M Y') }}</time>
+        </div>
+        <{{ $heading }} class="journal-card-title">
+            <a href="{{ route('blog.show', $post->slug) }}">{{ $post->title }}</a>
+        </{{ $heading }}>
         <p class="journal-card-excerpt">{{ $post->excerpt }}</p>
-        <a class="journal-card-read" href="{{ route('blog.show', $post->slug) }}" aria-label="Lire l'article : {{ $post->title }}">
-            Lire l’article <span aria-hidden="true">↗</span>
-        </a>
+        <span class="journal-card-read" aria-hidden="true"><x-store-icon name="arrow-right" :size="19"/></span>
     </div>
 </article>

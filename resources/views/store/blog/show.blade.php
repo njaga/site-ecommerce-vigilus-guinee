@@ -32,9 +32,7 @@
 <article class="journal-article">
     <div class="container-wide">
         <nav class="journal-breadcrumb" aria-label="Fil d'Ariane">
-            <a href="{{ route('home') }}">Accueil</a><span>/</span>
-            <a href="{{ route('solution.videosurveillance') }}">Journal</a><span>/</span>
-            <span>{{ $post->category }}</span>
+            <a href="{{ route('solution.videosurveillance') }}"><x-store-icon name="arrow-left" :size="17"/> Retour au journal</a>
         </nav>
         <header class="journal-article-heading">
             <p class="journal-article-category">{{ $post->category }}</p>
@@ -57,17 +55,17 @@
             {!! \Illuminate\Support\Str::markdown($post->body, ['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}
         </div>
         <div class="journal-article-end">
-            <a href="{{ route('solution.videosurveillance') }}">← Tous les articles</a>
-            <a href="{{ route('catalog') }}">Explorer les équipements ↗</a>
+            <a class="btn-light" href="{{ route('solution.videosurveillance') }}"><x-store-icon name="arrow-left" :size="16"/> Tous les articles</a>
+            <a class="section-link" href="{{ route('catalog') }}">Voir le catalogue <x-store-icon name="arrow-right" :size="16"/></a>
         </div>
     </div>
 </article>
 @if($related->isNotEmpty())
 <section class="container-wide journal-related">
-    <div class="journal-more-header"><h2>À lire aussi</h2><span></span></div>
+    <div class="journal-more-header"><h2>À lire aussi</h2></div>
     <div class="journal-more-grid">
         @foreach($related as $post)
-            @include('store.blog.partials.card', ['post' => $post])
+            @include('store.blog.partials.card', ['post' => $post, 'heading' => 'h3'])
         @endforeach
     </div>
 </section>

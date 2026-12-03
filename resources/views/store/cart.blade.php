@@ -3,9 +3,9 @@
 @section('robots', 'noindex,nofollow')
 @section('content')
 <div class="container-wide py-12">
-    <p class="section-eyebrow">Sélection d’équipements</p>
-    <h1 class="text-3xl sm:text-4xl font-extrabold mt-5">Votre sélection d’équipements.</h1>
-    <p class="text-quiet mt-4 max-w-2xl leading-relaxed">Vérifiez vos références et ajustez les quantités avant de transmettre votre demande.</p>
+    <a class="commerce-back" href="{{ route('catalog') }}"><x-store-icon name="arrow-left" :size="16"/> Retour au catalogue</a>
+    <h1 class="commerce-title">Votre panier</h1>
+    <p class="text-quiet mt-4 max-w-2xl leading-relaxed">Vérifiez les références et les quantités avant de préparer votre demande de commande.</p>
     @if($errors->any())
         <div role="alert" class="mt-6 p-4 bg-red-50 text-red-900 rounded-lg">{{ $errors->first() }}</div>
     @endif
@@ -13,7 +13,7 @@
         <div role="status" class="mt-6 p-4 bg-emerald-50 text-emerald-900 rounded-lg">{{ session('success') }}</div>
     @endif
     @if($lines->isEmpty())
-        <div class="border border-slate-200 rounded-md mt-9 p-14 bg-cloud text-center">
+        <div class="public-panel public-panel-muted public-empty mt-9">
             <p class="text-xl font-bold">Votre panier est vide.</p>
             <a class="btn-red mt-6" href="{{ route('catalog') }}">Explorer le catalogue</a>
         </div>
@@ -21,7 +21,7 @@
         <div class="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-7 mt-9 items-start">
             <div class="space-y-4">
                 @foreach($lines as $line)
-                    <article class="bg-white rounded-md border border-slate-200 p-5 flex flex-wrap sm:flex-nowrap gap-5 items-start">
+                    <article class="public-panel cart-line flex flex-wrap sm:flex-nowrap gap-4 items-start">
                         <div class="w-24 h-24 shrink-0 bg-cloud border border-slate-100 rounded-lg overflow-hidden">
                             @if($line['product']?->images->first())
                                 <img class="product-photo" alt="{{ $line['product']->name }}" src="{{ asset('storage/'.$line['product']->images->first()->path) }}" width="120" height="120">
@@ -35,7 +35,7 @@
                             @if(! $line['valid'])
                                 <p class="text-sm text-rouge mt-3">Ce produit ou cette quantité n'est plus disponible. Modifiez ou supprimez cette ligne.</p>
                             @else
-                                <p class="text-sm text-ink font-bold mt-3">{{ number_format($line['subtotal'], 0, ',', ' ') }} GNF</p>
+                                <p class="text-sm text-ink font-bold mt-3"><x-store-price :amount="$line['subtotal']"/></p>
                             @endif
                         </div>
                         <form action="{{ route('cart.update') }}" method="POST" class="flex gap-2 items-end">
@@ -56,17 +56,18 @@
                     </article>
                 @endforeach
             </div>
-            <aside class="bg-cloud rounded-md p-6 border border-slate-200">
-                <h2 class="font-extrabold text-xl">Votre récapitulatif</h2>
+            <aside class="public-panel public-panel-muted">
+                <h2 class="public-panel-title">Votre récapitulatif</h2>
                 <div class="mt-6 flex justify-between font-bold">
-                    <span>Sous-total matériel</span><span>{{ number_format($subtotal, 0, ',', ' ') }} GNF</span>
+                    <span>Sous-total matériel</span><span><x-store-price :amount="$subtotal"/></span>
                 </div>
                 <div class="flex justify-between text-sm text-quiet mt-4"><span>Livraison</span><span>À confirmer</span></div>
+                <p class="currency-reference" data-currency-notice hidden>Référence : {{ number_format($subtotal, 0, ',', ' ') }} GNF. Les conversions sont indicatives.</p>
                 <div class="border-t border-slate-200 mt-6 pt-5 text-sm text-quiet">
                     Les frais d'expédition et le montant final sont confirmés par l'équipe avant tout règlement hors site.
                 </div>
                 @if($lines->every(fn ($line) => $line['valid']))
-                    <a href="{{ route('checkout.create') }}" class="btn-red w-full mt-6 text-center">Continuer →</a>
+                    <a href="{{ route('checkout.create') }}" class="btn-red w-full mt-6 text-center">Préparer ma demande →</a>
                 @else
                     <p class="mt-5 text-sm font-bold text-rouge">Corrigez les lignes indisponibles pour continuer.</p>
                 @endif

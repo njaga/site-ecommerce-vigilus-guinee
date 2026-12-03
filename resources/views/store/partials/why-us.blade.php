@@ -1,26 +1,24 @@
-<section id="pourquoi-nous-choisir" class="why-section py-16 lg:py-24">
-    <div class="container-wide">
-        <div class="flex flex-wrap justify-between items-end gap-6 mb-10">
-            <div>
-                <p class="section-eyebrow">Notre approche</p>
-                <h2 class="section-heading mt-4">Pourquoi nous choisir ?</h2>
-                <p class="text-quiet mt-4 max-w-2xl leading-relaxed">Un choix d'équipements ne se résume pas à un prix : il demande des références claires, des caractéristiques vérifiées et un suivi commercial compréhensible.</p>
+<section id="pourquoi-nous-choisir" class="about-process storefront-section" aria-labelledby="about-process-title">
+    <div class="container-wide about-process-layout">
+        <div class="about-process-intro">
+            <h2 class="section-heading" id="about-process-title">Ce que fait notre équipe</h2>
+            <p>Vous avez déjà les références ou vous partez d’un plan de site ? Nous vous aidons à préparer la commande depuis Conakry.</p>
+            <div class="editorial-actions">
+                <a href="{{ route('quote.create') }}" class="btn-red">Préparer mon devis <x-store-icon name="arrow-right" :size="17"/></a>
+                <a href="{{ route('contact') }}" class="section-link">Parler à l’équipe <x-store-icon name="arrow-right" :size="16"/></a>
             </div>
-            <a href="{{ route('about') }}" class="section-link">À propos de Vigilus <x-store-icon name="arrow-right" :size="18"/></a>
         </div>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+        <ol class="about-steps">
             @foreach([
-                ['01', 'Un ancrage régional', 'Une implantation à Conakry dans le réseau Vigilus, portée par les standards et l’expérience du Groupe.'],
-                ['02', 'Des références documentées', 'Modèles, caractéristiques et demandes de volumes structurés pour faciliter votre choix.'],
-                ['03', 'Une réponse personnalisée', 'Le devis et les disponibilités sont vérifiés selon votre besoin et vos contraintes.'],
-                ['04', 'Un parcours transparent', 'Demande, confirmation commerciale puis règlement hors ligne : chaque étape est annoncée clairement.'],
-            ] as [$number, $title, $description])
-                <article class="why-card">
-                    <span class="why-card-index">{{ $number }}</span>
-                    <h3 class="text-lg font-extrabold mt-8 leading-snug">{{ $title }}</h3>
-                    <p class="mt-4 text-sm text-quiet leading-relaxed">{{ $description }}</p>
-                </article>
+                ['file', 'Conseil technique', 'Décrivez le site, ses accès, le réseau existant et les équipements à remplacer. Nous vous aidons à vérifier les références et leur compatibilité.'],
+                ['package', 'Devis et disponibilité', 'Transmettez les modèles et les quantités souhaités. L’équipe vous confirme le prix, le stock et le délai prévu.'],
+                ['check', 'Livraison ou retrait', 'Précisez le lieu de livraison ou échangez avec l’équipe sur le retrait. Les modalités sont convenues avant le règlement.'],
+            ] as [$icon, $title, $description])
+                <li>
+                    <span class="about-step-icon"><x-store-icon name="{{ $icon }}" :size="22"/></span>
+                    <div><h3>{{ $title }}</h3><p>{{ $description }}</p></div>
+                </li>
             @endforeach
-        </div>
+        </ol>
     </div>
 </section>
